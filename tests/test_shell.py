@@ -2,6 +2,7 @@ from typing import Callable
 
 import pytest
 
+from dotbot.messenger import Level, Messenger
 from tests.conftest import Dotfiles
 
 
@@ -304,6 +305,19 @@ def test_shell_quiet_enabled_with_description(
     assert not any(line.startswith("banana") for line in stdout)
     assert not any("echo banana" in line for line in stdout)
     assert any(line.startswith("echoing a thing...") for line in stdout)
+
+
+def test_shell_quiet_description_respects_cli_quiet(
+    capfd: pytest.CaptureFixture[str],
+    dotfiles: Dotfiles,
+    run_dotbot: Callable[..., None],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    task = {"command": "echo banana", "description": "A task", "quiet": True}
+    dotfiles.write_config([{"shell": [task]}])
+    monkeypatch.setattr(Messenger(), "_level", Level.ACTION)
+    run_dotbot("--quiet")
+    assert "A task" not in capfd.readouterr().out
 
 
 def test_shell_quiet_enabled_without_description(
