@@ -50,10 +50,9 @@ class Clean(Plugin):
             return True
         for item in os.listdir(os.path.expandvars(os.path.expanduser(target))):
             path = os.path.abspath(os.path.join(os.path.expandvars(os.path.expanduser(target)), item))
-            if recursive and os.path.isdir(path):
-                # isdir implies not islink -- we don't want to descend into
-                # symlinked directories. okay to do a recursive call here
-                # because depth should be fairly limited
+            if recursive and os.path.isdir(path) and not os.path.islink(path):
+                # don't descend into symlinked directories; okay to do a
+                # recursive call here because depth should be fairly limited
                 self._clean(path, force=force, recursive=recursive)
             if not os.path.exists(path) and os.path.islink(path):
                 points_at = os.path.join(os.path.dirname(path), os.readlink(path))
