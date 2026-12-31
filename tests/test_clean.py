@@ -114,6 +114,26 @@ def test_clean_recursive_2(root: str, home: str, dotfiles: Dotfiles, run_dotbot:
     assert not os.path.islink(os.path.join(home, "a", "b", "e"))
 
 
+def test_clean_recursive_skips_symlink_directories(
+    root: str, home: str, dotfiles: Dotfiles, run_dotbot: Callable[..., None]
+) -> None:
+    """Verify recursive clean does not descend into symlinked directories."""
+
+    os.makedirs(os.path.join(home, "real"))
+    os.makedirs(os.path.join(root, "outside"))
+    os.symlink(os.path.join(root, "nowhere"), os.path.join(home, "real", "broken"))
+    os.symlink(os.path.join(root, "nowhere"), os.path.join(root, "outside", "broken"))
+    os.symlink(os.path.join(root, "outside"), os.path.join(home, "linked"))
+    os.symlink(home, os.path.join(home, "cycle"))
+    dotfiles.write_config([{"clean": {"~": {"force": True, "recursive": True}}}])
+    run_dotbot()
+
+    assert not os.path.islink(os.path.join(home, "real", "broken"))
+    assert os.path.islink(os.path.join(root, "outside", "broken"))
+    assert os.path.islink(os.path.join(home, "linked"))
+    assert os.path.islink(os.path.join(home, "cycle"))
+
+
 def test_clean_defaults_1(root: str, home: str, dotfiles: Dotfiles, run_dotbot: Callable[..., None]) -> None:
     """Verify that clean doesn't erase non-dotfiles links by default."""
 
