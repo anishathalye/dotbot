@@ -48,7 +48,7 @@ class Shell(Plugin):
             prefix = "Would run command " if self._context.dry_run() else ""
             if quiet:
                 if msg is not None:
-                    self._log.info(f"{prefix}{msg}")
+                    self._log.action(f"{prefix}{msg}")
                 # if quiet and no msg, show nothing
             elif msg is None:
                 self._log.action(f"{prefix}{cmd}")
