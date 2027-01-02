@@ -13,6 +13,7 @@ import pytest
 import yaml
 
 import dotbot.cli
+from dotbot.messenger import Messenger
 
 
 def get_long_path(path: str) -> str:
@@ -356,6 +357,10 @@ def run_dotbot(dotfiles: Dotfiles) -> Callable[..., None]:
         argv = ("dotbot", *argv)
         if kwargs.get("custom", False) is not True:
             argv = (*argv, "-c", dotfiles.config_filename)
+        # Messenger is a process-wide singleton, so reset it before each
+        # invocation. Otherwise, for example, a prior -v run leaks INFO output
+        # in a future run.
+        Messenger.reset_instance()
         with mock.patch("sys.argv", list(argv)):
             dotbot.cli.main()
 

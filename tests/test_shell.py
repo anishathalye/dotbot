@@ -283,7 +283,7 @@ def test_shell_quiet_enabled_with_description(
     dotfiles: Dotfiles,
     run_dotbot: Callable[..., None],
 ) -> None:
-    """Verify that only the description is shown when quiet is enabled."""
+    """Verify that a quiet command and its description are hidden on a default run."""
 
     dotfiles.write_config(
         [
@@ -299,6 +299,34 @@ def test_shell_quiet_enabled_with_description(
         ]
     )
     run_dotbot()
+
+    stdout = capfd.readouterr().out.splitlines()
+    assert not any(line.startswith("banana") for line in stdout)
+    assert not any("echo banana" in line for line in stdout)
+    assert not any(line.startswith("echoing a thing...") for line in stdout)
+
+
+def test_shell_quiet_enabled_with_description_verbose(
+    capfd: pytest.CaptureFixture[str],
+    dotfiles: Dotfiles,
+    run_dotbot: Callable[..., None],
+) -> None:
+    """Verify that -v shows a quiet command's description but not the command."""
+
+    dotfiles.write_config(
+        [
+            {
+                "shell": [
+                    {
+                        "command": "echo banana",
+                        "description": "echoing a thing...",
+                        "quiet": True,
+                    }
+                ],
+            }
+        ]
+    )
+    run_dotbot("-v")
 
     stdout = capfd.readouterr().out.splitlines()
     assert not any(line.startswith("banana") for line in stdout)

@@ -301,12 +301,12 @@ Shell commands support an extended syntax as well, which provides more fine-grai
 | --- | --- |
 | `command` | The command to be run |
 | `description` | A human-readable message describing the command (default: null) |
-| `quiet` | Show only the description but not the command in log output (default: false) |
+| `quiet` | Hide the command in log output; a description is shown only with `-v` (default: false) |
 | `stdin` | Allow a command to read from standard input (default: false) |
 | `stdout` | Show a command's output from stdout (default: false) |
 | `stderr` | Show a command's error output from stderr (default: false) |
 
-Note that `quiet` controls whether the command (a string) is printed in log output, it does not control whether the output from running the command is printed (that is controlled by `stdout` / `stderr`). When a command's `stdin` / `stdout` / `stderr` is not enabled (which is the default), it's connected to `/dev/null`, disabling input and hiding output.
+Note that `quiet` controls whether the command (a string) is printed in log output, it does not control whether the output from running the command is printed (that is controlled by `stdout` / `stderr`). A `description` on a quiet command is an informational message, so it appears with `-v` and is hidden on a default run. When a command's `stdin` / `stdout` / `stderr` is not enabled (which is the default), it's connected to `/dev/null`, disabling input and hiding output.
 
 #### Example
 
