@@ -338,7 +338,7 @@ Clean commands also support an extended configuration syntax.
 | Parameter | Explanation |
 | --- | --- |
 | `force` | Remove dead links even if they don't point to a file inside the dotfiles directory (default: false) |
-| `recursive` | Traverse the directory recursively looking for dead links (default: false) |
+| `recursive` | Traverse the directory recursively looking for dead links; symlinks inside the directory are not followed (default: false) |
 
 Note: using the `recursive` option for `~` is not recommended because it will be slow.
 
